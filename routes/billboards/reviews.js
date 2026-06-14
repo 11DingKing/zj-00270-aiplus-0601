@@ -1,9 +1,9 @@
 const express = require("express");
 const router = express.Router({ mergeParams: true });
-const Billboard = require("../../../models/billboard");
-const Application = require("../../../models/application");
-const Review = require("../../../models/review");
-const Timeline = require("../../../models/timeline");
+const Billboard = require("../../models/billboard");
+const Application = require("../../models/application");
+const Review = require("../../models/review");
+const Timeline = require("../../models/timeline");
 const dayjs = require("dayjs");
 
 router.get("/", (req, res) => {
