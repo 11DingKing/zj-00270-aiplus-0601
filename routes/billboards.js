@@ -7,6 +7,7 @@ const Stage = require("../models/projectStage");
 const Timeline = require("../models/timeline");
 const Consortium = require("../models/consortium");
 const Subtask = require("../models/subtask");
+const StateMachine = require("../models/stateMachine");
 const dayjs = require("dayjs");
 
 const STATUS_TEXT = {
@@ -197,11 +198,12 @@ router.post("/", (req, res) => {
 router.post("/:id/reopen", (req, res) => {
   const { id } = req.params;
   const bb = Billboard.findById(id);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
-  if (bb.status !== Billboard.STATUS.FINISHED || bb.final_result !== "FAILED") {
+  try {
+    StateMachine.checkReopen(bb, id);
+  } catch (err) {
     return res
-      .status(400)
-      .json({ code: 400, message: "仅揭榜失败的已结榜榜单可重发" });
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
 
   const { deadline, remark } = req.body;

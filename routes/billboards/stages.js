@@ -4,6 +4,7 @@ const Billboard = require("../../models/billboard");
 const Application = require("../../models/application");
 const Stage = require("../../models/projectStage");
 const Timeline = require("../../models/timeline");
+const StateMachine = require("../../models/stateMachine");
 const dayjs = require("dayjs");
 
 router.get("/", (req, res) => {
@@ -26,14 +27,12 @@ router.get("/", (req, res) => {
 router.post("/init", (req, res) => {
   const { billboardId } = req.params;
   const bb = Billboard.findById(billboardId);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
-  if (
-    bb.status !== Billboard.STATUS.AWARDED &&
-    bb.status !== Billboard.STATUS.IN_PROGRESS
-  ) {
+  try {
+    StateMachine.checkInitStages(bb, billboardId);
+  } catch (err) {
     return res
-      .status(400)
-      .json({ code: 400, message: "只有已定标或攻关中的榜单可以初始化阶段" });
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
 
   const { stages } = req.body;
@@ -63,10 +62,13 @@ router.post("/init", (req, res) => {
 router.put("/:stageId/deliver", (req, res) => {
   const { billboardId, stageId } = req.params;
   const bb = Billboard.findById(billboardId);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
   const s = Stage.findById(stageId);
-  if (!s || s.billboard_id !== billboardId) {
-    return res.status(404).json({ code: 404, message: "阶段不存在" });
+  try {
+    StateMachine.checkDeliverStage(bb, s, billboardId, stageId);
+  } catch (err) {
+    return res
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
 
   const { actual_date, deliverable } = req.body;
@@ -91,10 +93,13 @@ router.put("/:stageId/deliver", (req, res) => {
 router.put("/:stageId/accept", (req, res) => {
   const { billboardId, stageId } = req.params;
   const bb = Billboard.findById(billboardId);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
   const s = Stage.findById(stageId);
-  if (!s || s.billboard_id !== billboardId) {
-    return res.status(404).json({ code: 404, message: "阶段不存在" });
+  try {
+    StateMachine.checkAcceptStage(bb, s, billboardId, stageId);
+  } catch (err) {
+    return res
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
 
   const { pass, comment } = req.body;
@@ -156,10 +161,13 @@ router.put("/:stageId/accept", (req, res) => {
 router.put("/:stageId/rectify", (req, res) => {
   const { billboardId, stageId } = req.params;
   const bb = Billboard.findById(billboardId);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
   const s = Stage.findById(stageId);
-  if (!s || s.billboard_id !== billboardId) {
-    return res.status(404).json({ code: 404, message: "阶段不存在" });
+  try {
+    StateMachine.checkRectifyStage(bb, s, billboardId, stageId);
+  } catch (err) {
+    return res
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
 
   const { deliverable } = req.body;
@@ -186,11 +194,12 @@ router.put("/:stageId/rectify", (req, res) => {
 router.post("/finish-fail", (req, res) => {
   const { billboardId } = req.params;
   const bb = Billboard.findById(billboardId);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
-  if (bb.status !== Billboard.STATUS.IN_PROGRESS) {
+  try {
+    StateMachine.checkFinishFail(bb, billboardId);
+  } catch (err) {
     return res
-      .status(400)
-      .json({ code: 400, message: "只有攻关中项目可判定失败" });
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
   const { remark } = req.body;
   Billboard.updateStatus(billboardId, Billboard.STATUS.FINISHED, {
@@ -216,14 +225,12 @@ router.post("/finish-fail", (req, res) => {
 router.post("/pay-reward", (req, res) => {
   const { billboardId } = req.params;
   const bb = Billboard.findById(billboardId);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
-  if (
-    bb.status !== Billboard.STATUS.FINISHED ||
-    bb.final_result !== "SUCCESS"
-  ) {
+  try {
+    StateMachine.checkPayReward(bb, billboardId);
+  } catch (err) {
     return res
-      .status(400)
-      .json({ code: 400, message: "只有揭榜成功的项目可兑付奖金" });
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
   const { amount } = req.body;
   const paidAmount = Number(amount) || bb.reward_amount;

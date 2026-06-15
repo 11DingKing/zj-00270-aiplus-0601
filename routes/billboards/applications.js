@@ -5,6 +5,7 @@ const Application = require("../../models/application");
 const Review = require("../../models/review");
 const Stage = require("../../models/projectStage");
 const Timeline = require("../../models/timeline");
+const StateMachine = require("../../models/stateMachine");
 const dayjs = require("dayjs");
 
 router.get("/", (req, res) => {
@@ -23,9 +24,12 @@ router.get("/", (req, res) => {
 router.post("/", (req, res) => {
   const { billboardId } = req.params;
   const bb = Billboard.findById(billboardId);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
-  if (bb.status !== Billboard.STATUS.COLLECTING) {
-    return res.status(400).json({ code: 400, message: "该榜单不在征集阶段" });
+  try {
+    StateMachine.checkSubmitApplication(bb, billboardId);
+  } catch (err) {
+    return res
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
 
   const {
@@ -64,16 +68,21 @@ router.post("/", (req, res) => {
 router.post("/:applicationId/award", (req, res) => {
   const { billboardId, applicationId } = req.params;
   const bb = Billboard.findById(billboardId);
-  if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
-  if (bb.status !== Billboard.STATUS.COLLECTING) {
+  try {
+    StateMachine.checkAward(bb, billboardId);
+  } catch (err) {
     return res
-      .status(400)
-      .json({ code: 400, message: "榜单不在征集阶段，无法定标" });
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
 
   const app = Application.findById(applicationId);
-  if (!app || app.billboard_id !== billboardId) {
-    return res.status(404).json({ code: 404, message: "申请不存在" });
+  try {
+    StateMachine.assertApplicationExists(app, applicationId, billboardId);
+  } catch (err) {
+    return res
+      .status(err.code || 400)
+      .json({ code: err.code || 400, message: err.message });
   }
 
   const others = Application.findByBillboard(billboardId).filter(
