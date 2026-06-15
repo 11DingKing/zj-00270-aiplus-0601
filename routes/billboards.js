@@ -5,6 +5,8 @@ const Application = require("../models/application");
 const Review = require("../models/review");
 const Stage = require("../models/projectStage");
 const Timeline = require("../models/timeline");
+const Consortium = require("../models/consortium");
+const Subtask = require("../models/subtask");
 const dayjs = require("dayjs");
 
 const STATUS_TEXT = {
@@ -114,6 +116,11 @@ router.get("/:id", (req, res) => {
       ) || null;
   }
 
+  const consortiums = Consortium.findByBillboard(id).map((c) => {
+    const detail = Subtask.getFullConsortiumDetail(c.id);
+    return detail;
+  });
+
   res.json({
     code: 0,
     message: "ok",
@@ -125,6 +132,8 @@ router.get("/:id", (req, res) => {
       stages,
       stage_progress: stageProgress,
       timelines,
+      consortiums,
+      consortium_count: consortiums.length,
       full_lifecycle: buildLifecycle(
         bb,
         applications,

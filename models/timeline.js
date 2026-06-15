@@ -17,6 +17,7 @@ const ACTION_TYPES = {
   FINISH_SUCCESS: "FINISH_SUCCESS",
   FINISH_FAIL: "FINISH_FAIL",
   PAY_REWARD: "PAY_REWARD",
+  CUSTOM: "CUSTOM",
 };
 
 const findByBillboard = (billboardId) => {

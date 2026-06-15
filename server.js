@@ -38,7 +38,12 @@ app.use("/api/billboards/:billboardId/stages", (req, res, next) => {
   const router = require("./routes/billboards/stages");
   router(req, res, next);
 });
+app.use("/api/billboards/:billboardId/consortiums", (req, res, next) => {
+  const router = require("./routes/billboards/consortiums");
+  router(req, res, next);
+});
 app.use("/api/stats", require("./routes/stats"));
+app.use("/api/consortium-stats", require("./routes/consortiumStats"));
 
 app.get("/api/health", (req, res) => {
   const stats = require("./models/billboard").getSummaryStats();
@@ -116,6 +121,30 @@ code { background: #f1f5f9; padding: 2px 8px; border-radius: 4px; font-family: "
 <div class="endpoint"><span class="method">GET</span><code>/api/stats</code> 按产业领域统计（发榜数、揭榜成功率、兑付奖金总额）</div>
 <div class="endpoint"><span class="method">GET</span><code>/api/stats/overview</code> 总体统计概览</div>
 <div class="endpoint"><span class="method">GET</span><code>/api/billboards/stats/summary</code> 榜单维度统计</div>
+
+<h2>六、联合揭榜</h2>
+<div class="endpoint"><span class="method">GET</span><code>/api/billboards/:billboardId/consortiums</code> 查询该榜单联合体列表</div>
+<div class="endpoint"><span class="method">GET</span><code>/api/billboards/:billboardId/consortiums/:consortiumId</code> 查询联合体详情（成员、子任务、里程碑、拨款、替换记录）</div>
+<div class="endpoint"><span class="method">POST</span><code>/api/billboards/:billboardId/consortiums</code> 创建联合体（含成员、子任务、里程碑）</div>
+<div class="endpoint"><span class="method">POST</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/members</code> 添加联合体成员</div>
+<div class="endpoint"><span class="method">PUT</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/members/:memberId</code> 更新成员信息</div>
+<div class="endpoint"><span class="method">POST</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/subtasks</code> 创建子任务（含里程碑）</div>
+<div class="endpoint"><span class="method">POST</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/subtasks/:subtaskId/milestones</code> 添加里程碑</div>
+<div class="endpoint"><span class="method">PUT</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/deliver</code> 提交里程碑交付物</div>
+<div class="endpoint"><span class="method">PUT</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/accept</code> 里程碑验收（pass=true/false）</div>
+<div class="endpoint"><span class="method">POST</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/pay</code> 里程碑拨款</div>
+<div class="endpoint"><span class="method">POST</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/replacements</code> 牵头方申请替换成员</div>
+<div class="endpoint"><span class="method">PUT</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/replacements/:replacementId/approve</code> 批准替换</div>
+<div class="endpoint"><span class="method">PUT</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/replacements/:replacementId/reject</code> 驳回替换</div>
+<div class="endpoint"><span class="method">GET</span><code>/api/billboards/:billboardId/consortiums/:consortiumId/members/:memberId/payments</code> 查询成员拨款记录</div>
+
+<h2>七、联合体统计</h2>
+<div class="endpoint"><span class="method">GET</span><code>/api/consortium-stats/overview</code> 联合体总体统计</div>
+<div class="endpoint"><span class="method">GET</span><code>/api/consortium-stats/consortiums</code> 联合体列表（带履约率统计）</div>
+<div class="endpoint"><span class="method">GET</span><code>/api/consortium-stats/consortiums/:consortiumId</code> 联合体履约详情</div>
+<div class="endpoint"><span class="method">GET</span><code>/api/consortium-stats/members/ranking</code> 成员到账奖金排行榜</div>
+<div class="endpoint"><span class="method">GET</span><code>/api/consortium-stats/members/:memberId</code> 成员详情（子任务、拨款记录）</div>
+<div class="endpoint"><span class="method">GET</span><code>/api/consortium-stats/industry</code> 按产业领域统计联合体履约率</div>
 
 <h2>🏭 状态流转</h2>
 <p><code>征集中(COLLECTING)</code> → <code>已定标(AWARDED)</code> → <code>攻关中(IN_PROGRESS)</code> → <code>已结榜(FINISHED)</code></p>
