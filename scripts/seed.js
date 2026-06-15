@@ -390,17 +390,17 @@ const seedData = () => {
 
     const bb = Billboard.create(bbData);
     console.log(
-      `📋 [${idx + 1}/${seedBillboards.length}] 创建榜单：${bb.title}`,
+      `📋 [${idx + 1}/${seedBillboards.length}] 创建榜单：${bb.title}`
     );
     console.log(
-      `    🏢 ${bb.publisher} · 领域：${bb.industry} · 奖金：${(bb.reward_amount / 10000).toFixed(0)}万元`,
+      `    🏢 ${bb.publisher} · 领域：${bb.industry} · 奖金：${(bb.reward_amount / 10000).toFixed(0)}万元`
     );
 
     const publishDate = now
       .subtract(bConfig.seed.daysAgoPublished, "day")
       .format("YYYY-MM-DD HH:mm:ss");
     const updateStmt = require("../config/database").prepare(
-      "UPDATE billboards SET created_at = ?, updated_at = ? WHERE id = ?",
+      "UPDATE billboards SET created_at = ?, updated_at = ? WHERE id = ?"
     );
     updateStmt.run(publishDate, publishDate, bb.id);
 
@@ -412,7 +412,7 @@ const seedData = () => {
       extra: { status: Billboard.STATUS.COLLECTING },
     });
     const tlStmt = require("../config/database").prepare(
-      "UPDATE timelines SET created_at = ? WHERE billboard_id = ? AND action_type = ?",
+      "UPDATE timelines SET created_at = ? WHERE billboard_id = ? AND action_type = ?"
     );
     tlStmt.run(publishDate, bb.id, Timeline.ACTION_TYPES.PUBLISH);
 
@@ -434,7 +434,7 @@ const seedData = () => {
           .subtract(bConfig.seed.daysAgoPublished - 2 - appIdx, "day")
           .format("YYYY-MM-DD HH:mm:ss");
         const appUpdate = require("../config/database").prepare(
-          "UPDATE applications SET submitted_at = ?, created_at = ?, status = ?, total_score = ? WHERE id = ?",
+          "UPDATE applications SET submitted_at = ?, created_at = ?, status = ?, total_score = ? WHERE id = ?"
         );
         const status = app.isWinner
           ? Application.STATUS.SELECTED
@@ -456,7 +456,7 @@ const seedData = () => {
         const winnerApp = seed.applicants.find((a) => a.isWinner);
         const winnerAppEntity = require("../config/database")
           .prepare(
-            "SELECT * FROM applications WHERE billboard_id = ? AND team_name = ?",
+            "SELECT * FROM applications WHERE billboard_id = ? AND team_name = ?"
           )
           .get(bb.id, winnerApp.team_name);
 
@@ -464,7 +464,7 @@ const seedData = () => {
           seed.applicants.forEach((app) => {
             const appEntity = require("../config/database")
               .prepare(
-                "SELECT * FROM applications WHERE billboard_id = ? AND team_name = ?",
+                "SELECT * FROM applications WHERE billboard_id = ? AND team_name = ?"
               )
               .get(bb.id, app.team_name);
 
@@ -472,7 +472,7 @@ const seedData = () => {
             if (!app.isWinner) {
               score = Math.max(
                 60,
-                rev.score - Math.floor(Math.random() * 8 + 3),
+                rev.score - Math.floor(Math.random() * 8 + 3)
               );
             }
 
@@ -511,7 +511,7 @@ const seedData = () => {
         const winnerApp = seed.applicants.find((a) => a.isWinner);
         const winnerAppEntity = require("../config/database")
           .prepare(
-            "SELECT * FROM applications WHERE billboard_id = ? AND team_name = ?",
+            "SELECT * FROM applications WHERE billboard_id = ? AND team_name = ?"
           )
           .get(bb.id, winnerApp.team_name);
 
@@ -519,8 +519,8 @@ const seedData = () => {
           .subtract(seed.daysAgoAwarded, "day")
           .format("YYYY-MM-DD HH:mm:ss");
 
-        let finalStatus = seed.status;
-        let extra = { selected_application_id: winnerAppEntity.id };
+        const finalStatus = seed.status;
+        const extra = { selected_application_id: winnerAppEntity.id };
 
         if (seed.status === Billboard.STATUS.FINISHED) {
           extra.final_result = seed.finalResult;
@@ -554,7 +554,7 @@ const seedData = () => {
         });
         tlStmt.run(awardDate, bb.id, Timeline.ACTION_TYPES.AWARD);
         console.log(
-          `    🏆 定标揭榜方：${winnerApp.team_name}（${winnerApp.avgScore}分）`,
+          `    🏆 定标揭榜方：${winnerApp.team_name}（${winnerApp.avgScore}分）`
         );
 
         if (seed.stageConfig && seed.stageConfig.length > 0) {
@@ -594,7 +594,7 @@ const seedData = () => {
               tlStmt.run(
                 completeDate,
                 bb.id,
-                Timeline.ACTION_TYPES.STAGE_ACCEPT,
+                Timeline.ACTION_TYPES.STAGE_ACCEPT
               );
             }
           });
@@ -627,7 +627,7 @@ const seedData = () => {
           }
 
           console.log(
-            `    📊 创建 ${seed.stageConfig.length} 个项目阶段（已完成 ${(seed.completedStages || []).length} 个）`,
+            `    📊 创建 ${seed.stageConfig.length} 个项目阶段（已完成 ${(seed.completedStages || []).length} 个）`
           );
         }
 
@@ -655,7 +655,7 @@ const seedData = () => {
               tlStmt.run(
                 now.subtract(3, "day").format("YYYY-MM-DD HH:mm:ss"),
                 bb.id,
-                Timeline.ACTION_TYPES.PAY_REWARD,
+                Timeline.ACTION_TYPES.PAY_REWARD
               );
             }
           }
@@ -670,7 +670,7 @@ const seedData = () => {
   console.log(`📈 共 ${Billboard.all().length} 张榜单`);
   const stats = Billboard.getSummaryStats();
   console.log(
-    `   征集中: ${stats.collecting_count}  已定标: ${stats.awarded_count}  攻关中: ${stats.in_progress_count}  已结榜: ${stats.finished_count}`,
+    `   征集中: ${stats.collecting_count}  已定标: ${stats.awarded_count}  攻关中: ${stats.in_progress_count}  已结榜: ${stats.finished_count}`
   );
 };
 

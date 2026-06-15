@@ -26,7 +26,7 @@ const findByConsortium = (consortiumId) => {
     JOIN consortium_members cm ON s.member_id = cm.id
     WHERE s.consortium_id = ?
     ORDER BY s.created_at ASC
-  `,
+  `
     )
     .all(consortiumId);
 };
@@ -38,7 +38,7 @@ const findByMember = (memberId) => {
     SELECT * FROM subtasks
     WHERE member_id = ?
     ORDER BY created_at ASC
-  `,
+  `
     )
     .all(memberId);
 };
@@ -68,7 +68,7 @@ const createSubtask = (data) => {
     0,
     SUBTASK_STATUS.PENDING,
     now,
-    now,
+    now
   );
   return findSubtaskById(id);
 };
@@ -95,7 +95,7 @@ const updateSubtask = (id, data) => {
 
   params.push(id);
   db.prepare(`UPDATE subtasks SET ${fields.join(", ")} WHERE id = ?`).run(
-    ...params,
+    ...params
   );
   return findSubtaskById(id);
 };
@@ -109,7 +109,7 @@ const recalcSubtaskProgress = (subtaskId) => {
       SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed
     FROM subtask_milestones
     WHERE subtask_id = ?
-  `,
+  `
     )
     .get(subtaskId);
 
@@ -137,7 +137,7 @@ const findMilestonesBySubtask = (subtaskId) => {
     SELECT * FROM subtask_milestones
     WHERE subtask_id = ?
     ORDER BY milestone_order ASC
-  `,
+  `
     )
     .all(subtaskId);
 };
@@ -167,7 +167,7 @@ const createMilestone = (data) => {
     data.deliverable || "",
     Number(data.reward_amount) || 0,
     MILESTONE_STATUS.PENDING,
-    now,
+    now
   );
 
   recalcSubtaskProgress(data.subtask_id);
@@ -185,7 +185,7 @@ const bulkCreateMilestones = (subtaskId, memberId, milestones) => {
       planned_date: m.planned_date,
       deliverable: m.deliverable,
       reward_amount: m.reward_amount,
-    }),
+    })
   );
   return result;
 };
@@ -215,7 +215,7 @@ const updateMilestone = (id, data) => {
   if (fields.length === 0) return findMilestoneById(id);
   params.push(id);
   db.prepare(
-    `UPDATE subtask_milestones SET ${fields.join(", ")} WHERE id = ?`,
+    `UPDATE subtask_milestones SET ${fields.join(", ")} WHERE id = ?`
   ).run(...params);
 
   const milestone = findMilestoneById(id);
@@ -262,13 +262,14 @@ const createPayment = (data) => {
     Number(data.amount) || 0,
     now,
     data.operator,
-    data.remark || "",
+    data.remark || ""
   );
 
   const bb = require("./billboard");
   const currentBb = bb.findById(data.billboard_id);
   if (currentBb) {
-    const newPaidAmount = Number(currentBb.paid_amount || 0) + Number(data.amount || 0);
+    const newPaidAmount =
+      Number(currentBb.paid_amount || 0) + Number(data.amount || 0);
     bb.updateStatus(data.billboard_id, currentBb.status, {
       paid_amount: newPaidAmount,
     });
@@ -291,7 +292,7 @@ const findPaymentsByMember = (memberId) => {
     JOIN subtasks s ON mp.subtask_id = s.id
     WHERE mp.member_id = ?
     ORDER BY mp.paid_at DESC
-  `,
+  `
     )
     .all(memberId);
 };
@@ -307,7 +308,7 @@ const findPaymentsByConsortium = (consortiumId) => {
     JOIN consortium_members cm ON mp.member_id = cm.id
     WHERE mp.consortium_id = ?
     ORDER BY mp.paid_at DESC
-  `,
+  `
     )
     .all(consortiumId);
 };
@@ -324,7 +325,7 @@ const getFullConsortiumDetail = (consortiumId) => {
       reward_share_ratio_display: `${(m.reward_share_ratio * 100).toFixed(1)}%`,
       total_received: Number(paymentSummary.total_received || 0),
       total_received_wan: Number(
-        ((paymentSummary.total_received || 0) / 10000).toFixed(2),
+        ((paymentSummary.total_received || 0) / 10000).toFixed(2)
       ),
       payment_count: paymentSummary.payment_count || 0,
       payments,
@@ -335,7 +336,7 @@ const getFullConsortiumDetail = (consortiumId) => {
     const milestones = findMilestonesBySubtask(s.id);
     const member = members.find((m) => m.id === s.member_id);
     const completedMilestones = milestones.filter(
-      (m) => m.status === MILESTONE_STATUS.COMPLETED,
+      (m) => m.status === MILESTONE_STATUS.COMPLETED
     ).length;
     return {
       ...s,
@@ -343,9 +344,7 @@ const getFullConsortiumDetail = (consortiumId) => {
       member_name: member ? member.team_name : s.member_name,
       progress:
         milestones.length > 0
-          ? Number(
-              ((completedMilestones / milestones.length) * 100).toFixed(2),
-            )
+          ? Number(((completedMilestones / milestones.length) * 100).toFixed(2))
           : 0,
       reward_amount_wan: Number((s.reward_amount / 10000).toFixed(2)),
     };
@@ -376,7 +375,7 @@ const updateSubtaskMember = (subtaskId, newMemberId) => {
   if (!subtask) return null;
 
   db.prepare(
-    "UPDATE subtask_milestones SET member_id = ? WHERE subtask_id = ?",
+    "UPDATE subtask_milestones SET member_id = ? WHERE subtask_id = ?"
   ).run(newMemberId, subtaskId);
 
   return updateSubtask(subtaskId, { member_id: newMemberId });

@@ -57,14 +57,20 @@ function assertThrows(fn, expectedCode, expectedMsgPart, message) {
     console.log(`  ❌ ${message} - 应该抛出异常但没有`);
   } catch (err) {
     const codeMatch = expectedCode ? err.code === expectedCode : true;
-    const msgMatch = expectedMsgPart ? err.message.includes(expectedMsgPart) : true;
+    const msgMatch = expectedMsgPart
+      ? err.message.includes(expectedMsgPart)
+      : true;
     if (codeMatch && msgMatch) {
       passCount++;
       console.log(`  ✅ ${message}`);
     } else {
       failCount++;
-      failures.push(`${message} - 期望 code=${expectedCode}, msg包含「${expectedMsgPart}」，实际 code=${err.code}, msg=「${err.message}」`);
-      console.log(`  ❌ ${message} - 期望 code=${expectedCode}, msg包含「${expectedMsgPart}」，实际 code=${err.code}, msg=「${err.message}」`);
+      failures.push(
+        `${message} - 期望 code=${expectedCode}, msg包含「${expectedMsgPart}」，实际 code=${err.code}, msg=「${err.message}」`
+      );
+      console.log(
+        `  ❌ ${message} - 期望 code=${expectedCode}, msg包含「${expectedMsgPart}」，实际 code=${err.code}, msg=「${err.message}」`
+      );
     }
   }
 }
@@ -90,7 +96,10 @@ const bb = Billboard.create({
   reward_amount: 2000000,
   deadline: "2026-12-31",
 });
-assert(bb.status === Billboard.STATUS.COLLECTING, "新创建榜单状态为 COLLECTING（征集中）");
+assert(
+  bb.status === Billboard.STATUS.COLLECTING,
+  "新创建榜单状态为 COLLECTING（征集中）"
+);
 assert(bb.reward_amount === 2000000, "榜单奖金金额正确");
 
 console.log("\n📝 步骤 2: 揭榜应征 - 正常提交");
@@ -139,8 +148,22 @@ assertThrows(
 
 console.log("\n⚖️  步骤 3: 专家评审");
 const expertReviews = [
-  { expert_name: "陈教授", expert_org: "浙江大学", scores: [[app1.id, 95], [app2.id, 88]] },
-  { expert_name: "刘研究员", expert_org: "中汽研", scores: [[app1.id, 94], [app2.id, 90]] },
+  {
+    expert_name: "陈教授",
+    expert_org: "浙江大学",
+    scores: [
+      [app1.id, 95],
+      [app2.id, 88],
+    ],
+  },
+  {
+    expert_name: "刘研究员",
+    expert_org: "中汽研",
+    scores: [
+      [app1.id, 94],
+      [app2.id, 90],
+    ],
+  },
 ];
 expertReviews.forEach(({ expert_name, expert_org, scores }) => {
   scores.forEach(([appId, score]) => {
@@ -157,23 +180,42 @@ expertReviews.forEach(({ expert_name, expert_org, scores }) => {
 });
 const app1Reloaded = Application.findById(app1.id);
 const app2Reloaded = Application.findById(app2.id);
-assert(Math.abs(app1Reloaded.total_score - 94.5) < 0.01, `团队A综合得分 ${app1Reloaded.total_score} 分（预期 94.5）`);
-assert(Math.abs(app2Reloaded.total_score - 89) < 0.01, `团队B综合得分 ${app2Reloaded.total_score} 分（预期 89）`);
+assert(
+  Math.abs(app1Reloaded.total_score - 94.5) < 0.01,
+  `团队A综合得分 ${app1Reloaded.total_score} 分（预期 94.5）`
+);
+assert(
+  Math.abs(app2Reloaded.total_score - 89) < 0.01,
+  `团队B综合得分 ${app2Reloaded.total_score} 分（预期 89）`
+);
 
 console.log("\n🏆 步骤 4: 择优定标 - 从 COLLECTING → AWARDED");
-const others = Application.findByBillboard(bb.id).filter((a) => a.id !== app1.id);
-others.forEach((a) => Application.updateStatus(a.id, Application.STATUS.REJECTED));
+const others = Application.findByBillboard(bb.id).filter(
+  (a) => a.id !== app1.id
+);
+others.forEach((a) =>
+  Application.updateStatus(a.id, Application.STATUS.REJECTED)
+);
 Application.updateStatus(app1.id, Application.STATUS.SELECTED);
 Billboard.updateStatus(bb.id, Billboard.STATUS.AWARDED, {
   selected_application_id: app1.id,
 });
 const bbAwarded = Billboard.findById(bb.id);
-assert(bbAwarded.status === Billboard.STATUS.AWARDED, "定标后状态变为 AWARDED（已定标）");
+assert(
+  bbAwarded.status === Billboard.STATUS.AWARDED,
+  "定标后状态变为 AWARDED（已定标）"
+);
 assert(bbAwarded.selected_application_id === app1.id, "已选择正确的揭榜方");
 const app1Winner = Application.findById(app1.id);
-assert(app1Winner.status === Application.STATUS.SELECTED, "中标团队状态为 SELECTED");
+assert(
+  app1Winner.status === Application.STATUS.SELECTED,
+  "中标团队状态为 SELECTED"
+);
 const app2Loser = Application.findById(app2.id);
-assert(app2Loser.status === Application.STATUS.REJECTED, "未中标团队状态为 REJECTED");
+assert(
+  app2Loser.status === Application.STATUS.REJECTED,
+  "未中标团队状态为 REJECTED"
+);
 
 console.log("\n⚠️  异常测试 2: 非征集阶段不能定标");
 assertThrows(
@@ -185,18 +227,40 @@ assertThrows(
 
 console.log("\n🚀 步骤 5: 初始化攻关阶段 - 从 AWARDED → IN_PROGRESS");
 const stageConfigs = [
-  { stage_name: "方案设计", description: "整体架构与算法选型", planned_date: "2026-07-15" },
-  { stage_name: "原型开发", description: "核心算法模型训练与验证", planned_date: "2026-09-01" },
-  { stage_name: "系统集成", description: "产线部署与试产验证", planned_date: "2026-11-01" },
-  { stage_name: "验收交付", description: "全产线上线与稳定运行", planned_date: "2026-12-20" },
+  {
+    stage_name: "方案设计",
+    description: "整体架构与算法选型",
+    planned_date: "2026-07-15",
+  },
+  {
+    stage_name: "原型开发",
+    description: "核心算法模型训练与验证",
+    planned_date: "2026-09-01",
+  },
+  {
+    stage_name: "系统集成",
+    description: "产线部署与试产验证",
+    planned_date: "2026-11-01",
+  },
+  {
+    stage_name: "验收交付",
+    description: "全产线上线与稳定运行",
+    planned_date: "2026-12-20",
+  },
 ];
 Stage.bulkCreate(bb.id, stageConfigs);
 Billboard.updateStatus(bb.id, Billboard.STATUS.IN_PROGRESS);
 const bbInProgress = Billboard.findById(bb.id);
-assert(bbInProgress.status === Billboard.STATUS.IN_PROGRESS, "阶段初始化后状态变为 IN_PROGRESS（攻关中）");
+assert(
+  bbInProgress.status === Billboard.STATUS.IN_PROGRESS,
+  "阶段初始化后状态变为 IN_PROGRESS（攻关中）"
+);
 const stages = Stage.findByBillboard(bb.id);
 assert(stages.length === 4, "成功创建 4 个攻关阶段");
-assert(stages[0].status === Stage.STAGE_STATUS.PENDING, "阶段初始状态为 PENDING");
+assert(
+  stages[0].status === Stage.STAGE_STATUS.PENDING,
+  "阶段初始状态为 PENDING"
+);
 
 console.log("\n⚠️  异常测试 3: 只有已定标或攻关中可以初始化阶段");
 const collectBb = Billboard.findById(bb.id);
@@ -220,7 +284,10 @@ Stage.update(stage1.id, {
   deliverable: "方案设计文档V1.0、架构设计图",
 });
 const stage1Delivered = Stage.findById(stage1.id);
-assert(stage1Delivered.status === Stage.STAGE_STATUS.IN_PROGRESS, "阶段1提交交付物后状态变为 IN_PROGRESS");
+assert(
+  stage1Delivered.status === Stage.STAGE_STATUS.IN_PROGRESS,
+  "阶段1提交交付物后状态变为 IN_PROGRESS"
+);
 
 console.log("\n✅ 步骤 7: 阶段验收通过 - IN_PROGRESS → COMPLETED");
 Stage.update(stage1.id, {
@@ -230,7 +297,10 @@ Stage.update(stage1.id, {
   accepted_at: "2026-07-16 10:00:00",
 });
 const stage1Completed = Stage.findById(stage1.id);
-assert(stage1Completed.status === Stage.STAGE_STATUS.COMPLETED, "阶段1验收通过后状态变为 COMPLETED");
+assert(
+  stage1Completed.status === Stage.STAGE_STATUS.COMPLETED,
+  "阶段1验收通过后状态变为 COMPLETED"
+);
 
 console.log("\n📦→✅ 步骤 8-9: 阶段2和阶段3依次交付并验收通过");
 const stage2 = stages[1];
@@ -259,8 +329,14 @@ Stage.update(stage3.id, {
 });
 const stage2Completed = Stage.findById(stage2.id);
 const stage3Completed = Stage.findById(stage3.id);
-assert(stage2Completed.status === Stage.STAGE_STATUS.COMPLETED, "阶段2验收通过");
-assert(stage3Completed.status === Stage.STAGE_STATUS.COMPLETED, "阶段3验收通过");
+assert(
+  stage2Completed.status === Stage.STAGE_STATUS.COMPLETED,
+  "阶段2验收通过"
+);
+assert(
+  stage3Completed.status === Stage.STAGE_STATUS.COMPLETED,
+  "阶段3验收通过"
+);
 
 console.log("\n❌→🔄 步骤 10: 阶段4先验收不通过，然后整改后通过");
 const stage4 = stages[3];
@@ -275,15 +351,24 @@ Stage.update(stage4.id, {
   acceptance_comment: "运行稳定性略低于要求，需优化后重新提交",
 });
 const stage4Failed = Stage.findById(stage4.id);
-assert(stage4Failed.status === Stage.STAGE_STATUS.FAILED, "阶段4验收不通过状态为 FAILED");
-assert(stage4Failed.acceptance_result === "RECTIFY", "验收结果为 RECTIFY（需整改）");
+assert(
+  stage4Failed.status === Stage.STAGE_STATUS.FAILED,
+  "阶段4验收不通过状态为 FAILED"
+);
+assert(
+  stage4Failed.acceptance_result === "RECTIFY",
+  "验收结果为 RECTIFY（需整改）"
+);
 
 Stage.update(stage4.id, {
   status: Stage.STAGE_STATUS.IN_PROGRESS,
   deliverable: "优化后系统+稳定性测试报告",
 });
 const stage4Rectified = Stage.findById(stage4.id);
-assert(stage4Rectified.status === Stage.STAGE_STATUS.IN_PROGRESS, "整改后阶段4状态回到 IN_PROGRESS");
+assert(
+  stage4Rectified.status === Stage.STAGE_STATUS.IN_PROGRESS,
+  "整改后阶段4状态回到 IN_PROGRESS"
+);
 
 Stage.update(stage4.id, {
   status: Stage.STAGE_STATUS.COMPLETED,
@@ -292,9 +377,14 @@ Stage.update(stage4.id, {
   accepted_at: "2026-12-28 15:00:00",
 });
 const stage4Completed = Stage.findById(stage4.id);
-assert(stage4Completed.status === Stage.STAGE_STATUS.COMPLETED, "整改后阶段4验收通过");
+assert(
+  stage4Completed.status === Stage.STAGE_STATUS.COMPLETED,
+  "整改后阶段4验收通过"
+);
 
-console.log("\n🎉 步骤 11: 所有阶段通过 → 自动结榜 IN_PROGRESS → FINISHED(SUCCESS)");
+console.log(
+  "\n🎉 步骤 11: 所有阶段通过 → 自动结榜 IN_PROGRESS → FINISHED(SUCCESS)"
+);
 const allStagesDone = Stage.findByBillboard(bb.id).every(
   (s) => s.status === Stage.STAGE_STATUS.COMPLETED
 );
@@ -303,7 +393,10 @@ Billboard.updateStatus(bb.id, Billboard.STATUS.FINISHED, {
   final_result: "SUCCESS",
 });
 const bbFinished = Billboard.findById(bb.id);
-assert(bbFinished.status === Billboard.STATUS.FINISHED, "最终状态变为 FINISHED（已结榜）");
+assert(
+  bbFinished.status === Billboard.STATUS.FINISHED,
+  "最终状态变为 FINISHED（已结榜）"
+);
 assert(bbFinished.final_result === "SUCCESS", "揭榜结果为 SUCCESS");
 
 console.log("\n💸 步骤 12: 兑付揭榜奖金");
@@ -345,9 +438,14 @@ assertThrows(
   "揭榜失败(FAILED)时兑付奖金应返回 400 错误"
 );
 
-console.log("\n🔄 步骤 13: 揭榜失败项目 → 解榜重发 FINISHED(FAILED) → COLLECTING");
+console.log(
+  "\n🔄 步骤 13: 揭榜失败项目 → 解榜重发 FINISHED(FAILED) → COLLECTING"
+);
 const reopened = Billboard.findById(failBb.id);
-assert(reopened.status === Billboard.STATUS.FINISHED, "失败项目状态为 FINISHED");
+assert(
+  reopened.status === Billboard.STATUS.FINISHED,
+  "失败项目状态为 FINISHED"
+);
 assert(reopened.final_result === "FAILED", "失败项目结果为 FAILED");
 Billboard.updateStatus(failBb.id, Billboard.STATUS.COLLECTING, {
   selected_application_id: null,
@@ -359,7 +457,10 @@ Billboard.updateStatus(failBb.id, Billboard.STATUS.COLLECTING, {
 });
 Stage.deleteByBillboard(failBb.id);
 const bbReopened = Billboard.findById(failBb.id);
-assert(bbReopened.status === Billboard.STATUS.COLLECTING, "解榜重发后状态回到 COLLECTING（征集中）");
+assert(
+  bbReopened.status === Billboard.STATUS.COLLECTING,
+  "解榜重发后状态回到 COLLECTING（征集中）"
+);
 assert(bbReopened.selected_application_id === null, "重发后清除原中标方");
 assert(bbReopened.final_result === null, "重发后清除原结果");
 
@@ -383,7 +484,8 @@ assertThrows(
 
 console.log("\n⚠️  异常测试 7: 所有阶段的存在性校验 (404)");
 assertThrows(
-  () => StateMachine.checkDeliverStage(null, null, "non-existent-id", "stage-id"),
+  () =>
+    StateMachine.checkDeliverStage(null, null, "non-existent-id", "stage-id"),
   404,
   "榜单不存在",
   "不存在的榜单 ID 应返回 404"
@@ -405,15 +507,60 @@ assertThrows(
 
 console.log("\n🔍 异常测试 8: 状态机 can* 函数纯逻辑验证");
 const testCases = [
-  { fn: StateMachine.canSubmitApplication, status: Billboard.STATUS.COLLECTING, expected: true, desc: "COLLECTING 可提交申请" },
-  { fn: StateMachine.canSubmitApplication, status: Billboard.STATUS.AWARDED, expected: false, desc: "AWARDED 不可提交申请" },
-  { fn: StateMachine.canAward, status: Billboard.STATUS.COLLECTING, expected: true, desc: "COLLECTING 可定标" },
-  { fn: StateMachine.canAward, status: Billboard.STATUS.IN_PROGRESS, expected: false, desc: "IN_PROGRESS 不可定标" },
-  { fn: StateMachine.canInitStages, status: Billboard.STATUS.AWARDED, expected: true, desc: "AWARDED 可初始化阶段" },
-  { fn: StateMachine.canInitStages, status: Billboard.STATUS.IN_PROGRESS, expected: true, desc: "IN_PROGRESS 可初始化阶段" },
-  { fn: StateMachine.canInitStages, status: Billboard.STATUS.COLLECTING, expected: false, desc: "COLLECTING 不可初始化阶段" },
-  { fn: StateMachine.canFinishFail, status: Billboard.STATUS.IN_PROGRESS, expected: true, desc: "IN_PROGRESS 可判定失败" },
-  { fn: StateMachine.canFinishFail, status: Billboard.STATUS.FINISHED, expected: false, desc: "FINISHED 不可判定失败" },
+  {
+    fn: StateMachine.canSubmitApplication,
+    status: Billboard.STATUS.COLLECTING,
+    expected: true,
+    desc: "COLLECTING 可提交申请",
+  },
+  {
+    fn: StateMachine.canSubmitApplication,
+    status: Billboard.STATUS.AWARDED,
+    expected: false,
+    desc: "AWARDED 不可提交申请",
+  },
+  {
+    fn: StateMachine.canAward,
+    status: Billboard.STATUS.COLLECTING,
+    expected: true,
+    desc: "COLLECTING 可定标",
+  },
+  {
+    fn: StateMachine.canAward,
+    status: Billboard.STATUS.IN_PROGRESS,
+    expected: false,
+    desc: "IN_PROGRESS 不可定标",
+  },
+  {
+    fn: StateMachine.canInitStages,
+    status: Billboard.STATUS.AWARDED,
+    expected: true,
+    desc: "AWARDED 可初始化阶段",
+  },
+  {
+    fn: StateMachine.canInitStages,
+    status: Billboard.STATUS.IN_PROGRESS,
+    expected: true,
+    desc: "IN_PROGRESS 可初始化阶段",
+  },
+  {
+    fn: StateMachine.canInitStages,
+    status: Billboard.STATUS.COLLECTING,
+    expected: false,
+    desc: "COLLECTING 不可初始化阶段",
+  },
+  {
+    fn: StateMachine.canFinishFail,
+    status: Billboard.STATUS.IN_PROGRESS,
+    expected: true,
+    desc: "IN_PROGRESS 可判定失败",
+  },
+  {
+    fn: StateMachine.canFinishFail,
+    status: Billboard.STATUS.FINISHED,
+    expected: false,
+    desc: "FINISHED 不可判定失败",
+  },
 ];
 testCases.forEach(({ fn, status, expected, desc }) => {
   const testBb = { status, final_result: "SUCCESS" };
@@ -421,9 +568,24 @@ testCases.forEach(({ fn, status, expected, desc }) => {
 });
 
 const canPayRewardCases = [
-  { status: Billboard.STATUS.FINISHED, result: "SUCCESS", expected: true, desc: "FINISHED+SUCCESS 可兑付奖金" },
-  { status: Billboard.STATUS.FINISHED, result: "FAILED", expected: false, desc: "FINISHED+FAILED 不可兑付奖金" },
-  { status: Billboard.STATUS.IN_PROGRESS, result: "SUCCESS", expected: false, desc: "IN_PROGRESS 不可兑付奖金" },
+  {
+    status: Billboard.STATUS.FINISHED,
+    result: "SUCCESS",
+    expected: true,
+    desc: "FINISHED+SUCCESS 可兑付奖金",
+  },
+  {
+    status: Billboard.STATUS.FINISHED,
+    result: "FAILED",
+    expected: false,
+    desc: "FINISHED+FAILED 不可兑付奖金",
+  },
+  {
+    status: Billboard.STATUS.IN_PROGRESS,
+    result: "SUCCESS",
+    expected: false,
+    desc: "IN_PROGRESS 不可兑付奖金",
+  },
 ];
 canPayRewardCases.forEach(({ status, result, expected, desc }) => {
   const testBb = { status, final_result: result };
@@ -431,9 +593,24 @@ canPayRewardCases.forEach(({ status, result, expected, desc }) => {
 });
 
 const canReopenCases = [
-  { status: Billboard.STATUS.FINISHED, result: "FAILED", expected: true, desc: "FINISHED+FAILED 可解榜重发" },
-  { status: Billboard.STATUS.FINISHED, result: "SUCCESS", expected: false, desc: "FINISHED+SUCCESS 不可解榜重发" },
-  { status: Billboard.STATUS.COLLECTING, result: "FAILED", expected: false, desc: "COLLECTING 不可解榜重发" },
+  {
+    status: Billboard.STATUS.FINISHED,
+    result: "FAILED",
+    expected: true,
+    desc: "FINISHED+FAILED 可解榜重发",
+  },
+  {
+    status: Billboard.STATUS.FINISHED,
+    result: "SUCCESS",
+    expected: false,
+    desc: "FINISHED+SUCCESS 不可解榜重发",
+  },
+  {
+    status: Billboard.STATUS.COLLECTING,
+    result: "FAILED",
+    expected: false,
+    desc: "COLLECTING 不可解榜重发",
+  },
 ];
 canReopenCases.forEach(({ status, result, expected, desc }) => {
   const testBb = { status, final_result: result };

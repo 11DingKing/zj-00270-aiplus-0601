@@ -12,7 +12,7 @@ router.get("/overview", (req, res) => {
     data: {
       ...stats,
       total_paid_amount_wan: Number(
-        (stats.total_paid_amount / 10000).toFixed(2),
+        (stats.total_paid_amount / 10000).toFixed(2)
       ),
     },
   });
@@ -48,8 +48,9 @@ router.get("/consortiums", (req, res) => {
 router.get("/consortiums/:consortiumId", (req, res) => {
   const { consortiumId } = req.params;
   const detail = Subtask.getFullConsortiumDetail(consortiumId);
-  if (!detail)
+  if (!detail) {
     return res.status(404).json({ code: 404, message: "联合体不存在" });
+  }
 
   res.json({
     code: 0,
@@ -60,9 +61,7 @@ router.get("/consortiums/:consortiumId", (req, res) => {
 
 router.get("/members/ranking", (req, res) => {
   const { limit } = req.query;
-  const ranking = Consortium.getMemberEarningsRanking(
-    Number(limit) || 10,
-  );
+  const ranking = Consortium.getMemberEarningsRanking(Number(limit) || 10);
 
   const enriched = ranking.map((r) => ({
     ...r,
@@ -82,8 +81,9 @@ router.get("/members/ranking", (req, res) => {
 router.get("/members/:memberId", (req, res) => {
   const { memberId } = req.params;
   const member = Consortium.findMemberById(memberId);
-  if (!member)
+  if (!member) {
     return res.status(404).json({ code: 404, message: "成员不存在" });
+  }
 
   const payments = Subtask.findPaymentsByMember(memberId);
   const subtasks = Subtask.findByMember(memberId);
@@ -94,7 +94,7 @@ router.get("/members/:memberId", (req, res) => {
   const subtaskDetails = subtasks.map((s) => {
     const milestones = Subtask.findMilestonesBySubtask(s.id);
     const completed = milestones.filter(
-      (m) => m.status === Subtask.MILESTONE_STATUS.COMPLETED,
+      (m) => m.status === Subtask.MILESTONE_STATUS.COMPLETED
     ).length;
     return {
       ...s,
@@ -116,7 +116,7 @@ router.get("/members/:memberId", (req, res) => {
         reward_share_ratio_display: `${(member.reward_share_ratio * 100).toFixed(1)}%`,
         total_received: Number(summary.total_received || 0),
         total_received_wan: Number(
-          ((summary.total_received || 0) / 10000).toFixed(2),
+          ((summary.total_received || 0) / 10000).toFixed(2)
         ),
         payment_count: summary.payment_count || 0,
       },
@@ -147,7 +147,7 @@ router.get("/industry", (req, res) => {
     LEFT JOIN milestone_payments mp ON sm.id = mp.milestone_id
     GROUP BY b.industry
     ORDER BY consortium_count DESC
-  `,
+  `
     )
     .all();
 
@@ -163,7 +163,7 @@ router.get("/industry", (req, res) => {
             (
               ((s.completed_milestones || 0) / (s.total_milestones || 1)) *
               100
-            ).toFixed(2),
+            ).toFixed(2)
           )
         : 0,
     total_paid: Number(s.total_paid || 0),

@@ -86,10 +86,10 @@ router.post("/:applicationId/award", (req, res) => {
   }
 
   const others = Application.findByBillboard(billboardId).filter(
-    (a) => a.id !== applicationId,
+    (a) => a.id !== applicationId
   );
   others.forEach((a) =>
-    Application.updateStatus(a.id, Application.STATUS.REJECTED),
+    Application.updateStatus(a.id, Application.STATUS.REJECTED)
   );
   Application.updateStatus(applicationId, Application.STATUS.SELECTED);
   Billboard.updateStatus(billboardId, Billboard.STATUS.AWARDED, {

@@ -19,7 +19,7 @@ const findByBillboard = (billboardId) => {
     FROM applications a
     WHERE a.billboard_id = ?
     ORDER BY a.submitted_at ASC
-  `,
+  `
     )
     .all(billboardId);
 };
@@ -37,7 +37,7 @@ const create = (data) => {
       id, billboard_id, team_name, team_leader, contact_phone, organization,
       solution, past_cases, status, submitted_at, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `,
+  `
   ).run(
     id,
     data.billboard_id,
@@ -49,7 +49,7 @@ const create = (data) => {
     data.past_cases || "",
     STATUS.PENDING,
     now,
-    now,
+    now
   );
   return findById(id);
 };
@@ -62,7 +62,7 @@ const updateStatus = (id, status) => {
 const updateScore = (id, score) => {
   db.prepare("UPDATE applications SET total_score = ? WHERE id = ?").run(
     score,
-    id,
+    id
   );
   return findById(id);
 };
@@ -73,7 +73,7 @@ const recalcAvgScore = (id) => {
       `
     SELECT AVG(score) AS avg_score, COUNT(*) AS cnt
     FROM reviews WHERE application_id = ?
-  `,
+  `
     )
     .get(id);
   if (row && row.cnt > 0) {

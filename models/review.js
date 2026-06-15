@@ -5,7 +5,7 @@ const dayjs = require("dayjs");
 const findByApplication = (applicationId) => {
   return db
     .prepare(
-      "SELECT * FROM reviews WHERE application_id = ? ORDER BY reviewed_at ASC",
+      "SELECT * FROM reviews WHERE application_id = ? ORDER BY reviewed_at ASC"
     )
     .all(applicationId);
 };
@@ -13,7 +13,7 @@ const findByApplication = (applicationId) => {
 const findByBillboard = (billboardId) => {
   return db
     .prepare(
-      "SELECT * FROM reviews WHERE billboard_id = ? ORDER BY reviewed_at ASC",
+      "SELECT * FROM reviews WHERE billboard_id = ? ORDER BY reviewed_at ASC"
     )
     .all(billboardId);
 };
@@ -27,7 +27,7 @@ const create = (data) => {
       id, application_id, billboard_id, expert_name, expert_org,
       score, comment, reviewed_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `,
+  `
   ).run(
     id,
     data.application_id,
@@ -36,7 +36,7 @@ const create = (data) => {
     data.expert_org || "",
     data.score,
     data.comment || "",
-    now,
+    now
   );
   return db.prepare("SELECT * FROM reviews WHERE id = ?").get(id);
 };
@@ -48,7 +48,7 @@ const hasReviewed = (billboardId, expertName) => {
     SELECT COUNT(*) AS cnt FROM reviews
     WHERE billboard_id = ? AND expert_name = ?
     GROUP BY application_id
-  `,
+  `
     )
     .all(billboardId, expertName);
   return row.length > 0;

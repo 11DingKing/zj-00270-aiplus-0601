@@ -27,7 +27,7 @@ const findByBillboard = (billboardId) => {
     SELECT * FROM consortiums
     WHERE billboard_id = ?
     ORDER BY created_at DESC
-  `,
+  `
     )
     .all(billboardId);
 };
@@ -39,7 +39,7 @@ const findByApplication = (applicationId) => {
     SELECT * FROM consortiums
     WHERE application_id = ?
     ORDER BY created_at DESC
-  `,
+  `
     )
     .all(applicationId);
 };
@@ -66,7 +66,7 @@ const create = (data) => {
     data.agreement || "",
     STATUS.ACTIVE,
     now,
-    now,
+    now
   );
   return findById(id);
 };
@@ -85,7 +85,7 @@ const update = (id, data) => {
 
   params.push(id);
   db.prepare(`UPDATE consortiums SET ${fields.join(", ")} WHERE id = ?`).run(
-    ...params,
+    ...params
   );
   return findById(id);
 };
@@ -109,7 +109,7 @@ const addMember = (consortiumId, memberData) => {
     Number(memberData.reward_share_ratio) || 0,
     memberData.is_leader ? 1 : 0,
     MEMBER_STATUS.ACTIVE,
-    now,
+    now
   );
   return findMemberById(id);
 };
@@ -125,7 +125,7 @@ const findMembersByConsortium = (consortiumId) => {
     SELECT * FROM consortium_members
     WHERE consortium_id = ?
     ORDER BY is_leader DESC, joined_at ASC
-  `,
+  `
     )
     .all(consortiumId);
 };
@@ -156,7 +156,7 @@ const updateMember = (id, data) => {
   if (fields.length === 0) return findMemberById(id);
   params.push(id);
   db.prepare(
-    `UPDATE consortium_members SET ${fields.join(", ")} WHERE id = ?`,
+    `UPDATE consortium_members SET ${fields.join(", ")} WHERE id = ?`
   ).run(...params);
   return findMemberById(id);
 };
@@ -170,14 +170,16 @@ const getMemberPaymentSummary = (memberId) => {
       SUM(amount) AS total_received
     FROM milestone_payments
     WHERE member_id = ?
-  `,
+  `
     )
     .get(memberId);
 };
 
 const getConsortiumStats = (consortiumId) => {
   const members = findMembersByConsortium(consortiumId);
-  const activeMembers = members.filter((m) => m.status === MEMBER_STATUS.ACTIVE);
+  const activeMembers = members.filter(
+    (m) => m.status === MEMBER_STATUS.ACTIVE
+  );
 
   const subtaskStats = db
     .prepare(
@@ -188,7 +190,7 @@ const getConsortiumStats = (consortiumId) => {
       SUM(reward_amount) AS total_reward
     FROM subtasks
     WHERE consortium_id = ?
-  `,
+  `
     )
     .get(consortiumId);
 
@@ -201,7 +203,7 @@ const getConsortiumStats = (consortiumId) => {
     FROM subtask_milestones sm
     JOIN subtasks s ON sm.subtask_id = s.id
     WHERE s.consortium_id = ?
-  `,
+  `
     )
     .get(consortiumId);
 
@@ -213,7 +215,7 @@ const getConsortiumStats = (consortiumId) => {
       SUM(amount) AS total_paid
     FROM milestone_payments
     WHERE consortium_id = ?
-  `,
+  `
     )
     .get(consortiumId);
 
@@ -255,7 +257,7 @@ const createReplacement = (data) => {
     data.reason || "",
     data.operator,
     REPLACEMENT_STATUS.PENDING,
-    now,
+    now
   );
   return findReplacementById(id);
 };
@@ -271,7 +273,7 @@ const findReplacementsByConsortium = (consortiumId) => {
     SELECT * FROM member_replacements
     WHERE consortium_id = ?
     ORDER BY created_at DESC
-  `,
+  `
     )
     .all(consortiumId);
 };
@@ -287,7 +289,7 @@ const updateReplacementStatus = (id, status) => {
 
   params.push(id);
   db.prepare(
-    `UPDATE member_replacements SET ${fields.join(", ")} WHERE id = ?`,
+    `UPDATE member_replacements SET ${fields.join(", ")} WHERE id = ?`
   ).run(...params);
   return findReplacementById(id);
 };
@@ -328,7 +330,7 @@ const getOverallStats = () => {
     .get().cnt;
   const completedConsortiums = db
     .prepare(
-      "SELECT COUNT(*) AS cnt FROM consortiums WHERE status = 'COMPLETED'",
+      "SELECT COUNT(*) AS cnt FROM consortiums WHERE status = 'COMPLETED'"
     )
     .get().cnt;
 
@@ -341,7 +343,7 @@ const getOverallStats = () => {
       `
     SELECT COUNT(*) AS cnt, SUM(amount) AS total
     FROM milestone_payments
-  `,
+  `
     )
     .get();
 
@@ -352,7 +354,7 @@ const getOverallStats = () => {
       COUNT(*) AS total,
       SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END) AS completed
     FROM subtask_milestones
-  `,
+  `
     )
     .get();
 
@@ -392,7 +394,7 @@ const getMemberEarningsRanking = (limit = 10) => {
     HAVING total_earnings > 0
     ORDER BY total_earnings DESC
     LIMIT ?
-  `,
+  `
     )
     .all(limit);
 };

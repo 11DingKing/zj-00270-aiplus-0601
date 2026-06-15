@@ -3,10 +3,23 @@
   "version": "1.0.0",
   "description": "人工智能+揭榜挂帅项目申报与管理服务端",
   "main": "server.js",
+  "engines": {
+    "node": ">=16.0.0"
+  },
   "scripts": {
+    "install:all": "npm install",
     "start": "node server.js",
-    "dev": "node server.js",
-    "init-db": "node scripts/initDB.js"
+    "dev": "node --watch server.js",
+    "init:db": "node scripts/seed.js",
+    "reset:db": "rm -rf data/*.db && node scripts/seed.js",
+    "format": "prettier --write \"**/*.{js,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,json,md}\"",
+    "lint": "eslint \"**/*.js\"",
+    "lint:fix": "eslint \"**/*.js\" --fix",
+    "test": "node scripts/apiTest.js",
+    "test:regression": "node scripts/regressionTest.js",
+    "check": "npm run format:check && npm run lint",
+    "prepare": "husky install"
   },
   "dependencies": {
     "express": "^4.18.2",
@@ -14,5 +27,19 @@
     "cors": "^2.8.5",
     "uuid": "^9.0.1",
     "dayjs": "^1.11.10"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5",
+    "husky": "^9.0.11",
+    "lint-staged": "^15.2.2"
+  },
+  "lint-staged": {
+    "**/*.{js,json,md}": [
+      "prettier --write"
+    ],
+    "**/*.js": [
+      "eslint --fix"
+    ]
   }
 }

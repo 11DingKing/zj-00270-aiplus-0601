@@ -171,7 +171,7 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`\n🚀 人工智能+揭榜挂帅 服务端已启动`);
+  console.log("\n🚀 人工智能+揭榜挂帅 服务端已启动");
   console.log(`📍 地址：http://localhost:${PORT}`);
   console.log(`📖 API文档：http://localhost:${PORT}/\n`);
 });

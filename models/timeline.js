@@ -27,7 +27,7 @@ const findByBillboard = (billboardId) => {
     SELECT * FROM timelines
     WHERE billboard_id = ?
     ORDER BY created_at ASC
-  `,
+  `
     )
     .all(billboardId);
 };
@@ -40,7 +40,7 @@ const create = (data) => {
     INSERT INTO timelines (
       id, billboard_id, action_type, operator, description, extra, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?)
-  `,
+  `
   ).run(
     id,
     data.billboard_id,
@@ -48,7 +48,7 @@ const create = (data) => {
     data.operator,
     data.description,
     data.extra ? JSON.stringify(data.extra) : "",
-    now,
+    now
   );
   return db.prepare("SELECT * FROM timelines WHERE id = ?").get(id);
 };

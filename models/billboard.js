@@ -59,7 +59,7 @@ const create = (data) => {
     data.deadline,
     STATUS.COLLECTING,
     now,
-    now,
+    now
   );
   return findById(id);
 };
@@ -96,7 +96,7 @@ const updateStatus = (id, status, extra = {}) => {
 
   params.push(id);
   db.prepare(`UPDATE billboards SET ${fields.join(", ")} WHERE id = ?`).run(
-    ...params,
+    ...params
   );
   return findById(id);
 };
@@ -115,7 +115,7 @@ const getIndustryStats = () => {
     FROM billboards
     GROUP BY industry
     ORDER BY total_count DESC
-  `,
+  `
     )
     .all();
 
@@ -149,7 +149,7 @@ const getSummaryStats = () => {
       SUM(paid_amount) AS total_paid_amount,
       SUM(reward_amount) AS total_reward_amount
     FROM billboards
-  `,
+  `
     )
     .get();
 };

@@ -63,7 +63,7 @@ router.post("/", (req, res) => {
 
   const apps = Application.findByBillboard(billboardId);
   const allReviewed = apps.every(
-    (a) => Review.findByApplication(a.id).length > 0,
+    (a) => Review.findByApplication(a.id).length > 0
   );
   if (allReviewed) {
     apps.forEach((a) => {

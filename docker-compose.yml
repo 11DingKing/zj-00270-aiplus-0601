@@ -1,0 +1,14 @@
+version: "3.8"
+
+services:
+  jiebang-server:
+    build: .
+    container_name: jiebang-server
+    ports:
+      - "3200:3200"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - NODE_ENV=production
+      - PORT=3200
+    restart: unless-stopped

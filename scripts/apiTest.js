@@ -17,7 +17,9 @@ function request(method, urlPath, data = null) {
       },
     };
     if (data) {
-      options.headers["Content-Length"] = Buffer.from(JSON.stringify(data)).length;
+      options.headers["Content-Length"] = Buffer.from(
+        JSON.stringify(data)
+      ).length;
     }
     const req = http.request(options, (res) => {
       let body = "";
@@ -85,7 +87,10 @@ async function runTests() {
     console.log("\n📋 基础接口测试");
     const health = await request("GET", "/api/health");
     assert(health.status === 200 && health.body.code === 0, "健康检查接口正常");
-    assert(typeof health.body.data.db_count === "number", "健康检查返回数据库统计");
+    assert(
+      typeof health.body.data.db_count === "number",
+      "健康检查返回数据库统计"
+    );
 
     const list = await request("GET", "/api/billboards");
     assert(list.status === 200 && list.body.code === 0, "榜单列表接口正常");
@@ -107,7 +112,10 @@ async function runTests() {
       reward_amount: 1500000,
       deadline: "2026-12-31",
     });
-    assert(createResp.status === 200 && createResp.body.code === 0, "发布榜单成功");
+    assert(
+      createResp.status === 200 && createResp.body.code === 0,
+      "发布榜单成功"
+    );
     assert(createResp.body.data.status === "COLLECTING", "新榜单状态为征集中");
     const bbId = createResp.body.data.id;
 
@@ -124,7 +132,10 @@ async function runTests() {
         past_cases: "测试成功案例",
       }
     );
-    assert(applyResp.status === 200 && applyResp.body.code === 0, "提交揭榜申请成功");
+    assert(
+      applyResp.status === 200 && applyResp.body.code === 0,
+      "提交揭榜申请成功"
+    );
 
     const applyResp2 = await request(
       "POST",
@@ -136,7 +147,10 @@ async function runTests() {
         solution: "测试解决方案B",
       }
     );
-    assert(applyResp2.status === 200 && applyResp2.body.code === 0, "提交第二份申请成功");
+    assert(
+      applyResp2.status === 200 && applyResp2.body.code === 0,
+      "提交第二份申请成功"
+    );
     const appIdA = applyResp.body.data.id;
 
     console.log("\n⚖️  专家评审接口测试");
@@ -148,11 +162,18 @@ async function runTests() {
         expert_org: "测试研究院",
         application_scores: [
           { application_id: appIdA, score: 92, comment: "方案不错" },
-          { application_id: applyResp2.body.data.id, score: 85, comment: "可行" },
+          {
+            application_id: applyResp2.body.data.id,
+            score: 85,
+            comment: "可行",
+          },
         ],
       }
     );
-    assert(reviewResp.status === 200 && reviewResp.body.code === 0, "专家评审打分成功");
+    assert(
+      reviewResp.status === 200 && reviewResp.body.code === 0,
+      "专家评审打分成功"
+    );
 
     console.log("\n🏆 择优定标接口测试");
     const awardResp = await request(
@@ -160,7 +181,10 @@ async function runTests() {
       `/api/billboards/${bbId}/applications/${appIdA}/award`,
       {}
     );
-    assert(awardResp.status === 200 && awardResp.body.code === 0, "择优定标成功");
+    assert(
+      awardResp.status === 200 && awardResp.body.code === 0,
+      "择优定标成功"
+    );
     assert(awardResp.body.data.status === "AWARDED", "定标后状态为已定标");
 
     console.log("\n⚠️  错误场景：已定标状态再申请应被拒绝");
@@ -204,12 +228,23 @@ async function runTests() {
       `/api/billboards/${bbId}/stages/init`,
       {
         stages: [
-          { stage_name: "阶段1", description: "方案设计", planned_date: "2026-07-01" },
-          { stage_name: "阶段2", description: "原型验证", planned_date: "2026-09-01" },
+          {
+            stage_name: "阶段1",
+            description: "方案设计",
+            planned_date: "2026-07-01",
+          },
+          {
+            stage_name: "阶段2",
+            description: "原型验证",
+            planned_date: "2026-09-01",
+          },
         ],
       }
     );
-    assert(initResp.status === 200 && initResp.body.code === 0, "初始化攻关阶段成功");
+    assert(
+      initResp.status === 200 && initResp.body.code === 0,
+      "初始化攻关阶段成功"
+    );
     const stage1Id = initResp.body.data[0].id;
     const stage2Id = initResp.body.data[1].id;
 
@@ -244,7 +279,10 @@ async function runTests() {
       `/api/billboards/${bbId}/stages/${stage1Id}/deliver`,
       { actual_date: "2026-06-25", deliverable: "设计文档V1.0" }
     );
-    assert(deliverResp.status === 200 && deliverResp.body.code === 0, "提交交付物成功");
+    assert(
+      deliverResp.status === 200 && deliverResp.body.code === 0,
+      "提交交付物成功"
+    );
 
     console.log("\n✅ 阶段验收通过接口测试");
     const acceptResp = await request(
@@ -252,20 +290,24 @@ async function runTests() {
       `/api/billboards/${bbId}/stages/${stage1Id}/accept`,
       { pass: true, comment: "方案设计完整" }
     );
-    assert(acceptResp.status === 200 && acceptResp.body.code === 0, "阶段1验收通过成功");
+    assert(
+      acceptResp.status === 200 && acceptResp.body.code === 0,
+      "阶段1验收通过成功"
+    );
 
     console.log("\n❌ 阶段2先不通过→整改→通过");
-    await request(
-      "PUT",
-      `/api/billboards/${bbId}/stages/${stage2Id}/deliver`,
-      { deliverable: "原型初版" }
-    );
+    await request("PUT", `/api/billboards/${bbId}/stages/${stage2Id}/deliver`, {
+      deliverable: "原型初版",
+    });
     const rejectResp = await request(
       "PUT",
       `/api/billboards/${bbId}/stages/${stage2Id}/accept`,
       { pass: false, comment: "原型需要优化" }
     );
-    assert(rejectResp.status === 200 && rejectResp.body.code === 0, "阶段2验收不通过成功");
+    assert(
+      rejectResp.status === 200 && rejectResp.body.code === 0,
+      "阶段2验收不通过成功"
+    );
     assert(rejectResp.body.data.status === "FAILED", "阶段2状态为FAILED");
 
     const rectifyResp = await request(
@@ -273,15 +315,24 @@ async function runTests() {
       `/api/billboards/${bbId}/stages/${stage2Id}/rectify`,
       { deliverable: "优化后原型V2.0" }
     );
-    assert(rectifyResp.status === 200 && rectifyResp.body.code === 0, "整改重新提交成功");
-    assert(rectifyResp.body.data.status === "IN_PROGRESS", "整改后回到IN_PROGRESS");
+    assert(
+      rectifyResp.status === 200 && rectifyResp.body.code === 0,
+      "整改重新提交成功"
+    );
+    assert(
+      rectifyResp.body.data.status === "IN_PROGRESS",
+      "整改后回到IN_PROGRESS"
+    );
 
     const accept2Resp = await request(
       "PUT",
       `/api/billboards/${bbId}/stages/${stage2Id}/accept`,
       { pass: true, comment: "优化后达标" }
     );
-    assert(accept2Resp.status === 200 && accept2Resp.body.code === 0, "整改后阶段2验收通过成功");
+    assert(
+      accept2Resp.status === 200 && accept2Resp.body.code === 0,
+      "整改后阶段2验收通过成功"
+    );
 
     console.log("\n🎉 所有阶段完成 → 自动结榜（验证状态在接口响应中）");
     const bbFinished = await request("GET", `/api/billboards/${bbId}`);
@@ -310,13 +361,13 @@ async function runTests() {
       failResp.status === 400 && failResp.body.code === 400,
       "已结榜状态判定失败被拒绝 (400)"
     );
-    assert(
-      failResp.body.message.includes("攻关中"),
-      "错误信息包含『攻关中』"
-    );
+    assert(failResp.body.message.includes("攻关中"), "错误信息包含『攻关中』");
 
     console.log("\n⚠️  错误场景：不存在的ID返回404");
-    const notFoundResp = await request("GET", "/api/billboards/non-existent-id");
+    const notFoundResp = await request(
+      "GET",
+      "/api/billboards/non-existent-id"
+    );
     assert(
       notFoundResp.status === 404 && notFoundResp.body.code === 404,
       "不存在的榜单返回404"
@@ -348,16 +399,12 @@ async function runTests() {
       `/api/billboards/${failBbId}/applications/${failAppResp.body.data.id}/award`,
       {}
     );
-    await request(
-      "POST",
-      `/api/billboards/${failBbId}/stages/init`,
-      { stages: [{ stage_name: "S1", description: "d" }] }
-    );
-    await request(
-      "POST",
-      `/api/billboards/${failBbId}/stages/finish-fail`,
-      { remark: "测试失败" }
-    );
+    await request("POST", `/api/billboards/${failBbId}/stages/init`, {
+      stages: [{ stage_name: "S1", description: "d" }],
+    });
+    await request("POST", `/api/billboards/${failBbId}/stages/finish-fail`, {
+      remark: "测试失败",
+    });
     const reopenResp = await request(
       "POST",
       `/api/billboards/${failBbId}/reopen`,

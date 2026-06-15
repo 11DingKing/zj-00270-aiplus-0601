@@ -1,0 +1,15 @@
+node_modules/
+data/
+*.log
+.DS_Store
+.git
+.gitignore
+*.md
+.dockerignore
+Dockerfile
+docker-compose.yml
+.prettierrc
+.prettierignore
+.eslintrc.json
+.eslintignore
+.husky/

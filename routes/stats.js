@@ -73,17 +73,17 @@ router.get("/overview", (req, res) => {
       overall_success_rate:
         raw.total_awarded > 0
           ? Number(
-              (((raw.success_count || 0) / raw.total_awarded) * 100).toFixed(2),
+              (((raw.success_count || 0) / raw.total_awarded) * 100).toFixed(2)
             )
           : 0,
       reward: {
         total_amount: Number(raw.total_reward_amount || 0),
         total_amount_wan: Number(
-          ((raw.total_reward_amount || 0) / 10000).toFixed(2),
+          ((raw.total_reward_amount || 0) / 10000).toFixed(2)
         ),
         paid_amount: Number(raw.total_paid_amount || 0),
         paid_amount_wan: Number(
-          ((raw.total_paid_amount || 0) / 10000).toFixed(2),
+          ((raw.total_paid_amount || 0) / 10000).toFixed(2)
         ),
       },
       industries,

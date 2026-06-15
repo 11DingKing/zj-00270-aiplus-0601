@@ -30,8 +30,9 @@ router.get("/", (req, res) => {
 router.get("/:consortiumId", (req, res) => {
   const { consortiumId } = req.params;
   const detail = Subtask.getFullConsortiumDetail(consortiumId);
-  if (!detail)
+  if (!detail) {
     return res.status(404).json({ code: 404, message: "联合体不存在" });
+  }
 
   res.json({
     code: 0,
@@ -45,18 +46,13 @@ router.post("/", (req, res) => {
   const bb = Billboard.findById(billboardId);
   if (!bb) return res.status(404).json({ code: 404, message: "榜单不存在" });
 
-  const {
-    application_id,
-    name,
-    agreement,
-    members,
-    subtasks,
-  } = req.body;
+  const { application_id, name, agreement, members, subtasks } = req.body;
 
   if (!application_id || !name || !members || members.length === 0) {
-    return res
-      .status(400)
-      .json({ code: 400, message: "缺少必填字段：application_id、name、members" });
+    return res.status(400).json({
+      code: 400,
+      message: "缺少必填字段：application_id、name、members",
+    });
   }
 
   const app = Application.findById(application_id);
@@ -68,19 +64,21 @@ router.post("/", (req, res) => {
 
   const totalRatio = members.reduce(
     (sum, m) => sum + Number(m.reward_share_ratio || 0),
-    0,
+    0
   );
   if (Math.abs(totalRatio - 1) > 0.001) {
-    return res
-      .status(400)
-      .json({ code: 400, message: `成员奖金分成比例之和必须等于100%，当前为 ${(totalRatio * 100).toFixed(1)}%` });
+    return res.status(400).json({
+      code: 400,
+      message: `成员奖金分成比例之和必须等于100%，当前为 ${(totalRatio * 100).toFixed(1)}%`,
+    });
   }
 
   const leaderCount = members.filter((m) => m.is_leader).length;
   if (leaderCount !== 1) {
-    return res
-      .status(400)
-      .json({ code: 400, message: "必须且只能指定一个牵头方（is_leader=true）" });
+    return res.status(400).json({
+      code: 400,
+      message: "必须且只能指定一个牵头方（is_leader=true）",
+    });
   }
 
   const tx = require("../../config/database").transaction(() => {
@@ -95,7 +93,7 @@ router.post("/", (req, res) => {
     });
 
     const createdMembers = members.map((m) =>
-      Consortium.addMember(consortium.id, m),
+      Consortium.addMember(consortium.id, m)
     );
 
     const leader = createdMembers.find((m) => m.is_leader === 1);
@@ -105,10 +103,12 @@ router.post("/", (req, res) => {
     if (subtasks && subtasks.length > 0) {
       createdSubtasks = subtasks.map((st) => {
         const member = createdMembers.find(
-          (m) => m.team_name === st.member_team_name,
+          (m) => m.team_name === st.member_team_name
         );
         if (!member) {
-          throw new Error(`子任务「${st.name}」的负责团队「${st.member_team_name}」不在联合体成员中`);
+          throw new Error(
+            `子任务「${st.name}」的负责团队「${st.member_team_name}」不在联合体成员中`
+          );
         }
 
         const subtask = Subtask.createSubtask({
@@ -120,11 +120,7 @@ router.post("/", (req, res) => {
         });
 
         if (st.milestones && st.milestones.length > 0) {
-          Subtask.bulkCreateMilestones(
-            subtask.id,
-            member.id,
-            st.milestones,
-          );
+          Subtask.bulkCreateMilestones(subtask.id, member.id, st.milestones);
         }
 
         return subtask;
@@ -162,20 +158,31 @@ router.post("/", (req, res) => {
 router.post("/:consortiumId/members", (req, res) => {
   const { consortiumId } = req.params;
   const consortium = Consortium.findById(consortiumId);
-  if (!consortium)
+  if (!consortium) {
     return res.status(404).json({ code: 404, message: "联合体不存在" });
+  }
 
-  const { team_name, team_leader, contact_phone, organization, reward_share_ratio, is_leader } = req.body;
+  const {
+    team_name,
+    team_leader,
+    contact_phone,
+    organization,
+    reward_share_ratio,
+    is_leader,
+  } = req.body;
 
   if (!team_name || !team_leader || !contact_phone) {
-    return res
-      .status(400)
-      .json({ code: 400, message: "缺少必填字段：team_name、team_leader、contact_phone" });
+    return res.status(400).json({
+      code: 400,
+      message: "缺少必填字段：team_name、team_leader、contact_phone",
+    });
   }
 
   if (is_leader) {
     const existingMembers = Consortium.findMembersByConsortium(consortiumId);
-    const existingLeader = existingMembers.find((m) => m.is_leader === 1 && m.status === Consortium.MEMBER_STATUS.ACTIVE);
+    const existingLeader = existingMembers.find(
+      (m) => m.is_leader === 1 && m.status === Consortium.MEMBER_STATUS.ACTIVE
+    );
     if (existingLeader) {
       return res
         .status(400)
@@ -214,15 +221,22 @@ router.post("/:consortiumId/members", (req, res) => {
 router.put("/:consortiumId/members/:memberId", (req, res) => {
   const { consortiumId, memberId } = req.params;
   const consortium = Consortium.findById(consortiumId);
-  if (!consortium)
+  if (!consortium) {
     return res.status(404).json({ code: 404, message: "联合体不存在" });
+  }
 
   const member = Consortium.findMemberById(memberId);
   if (!member || member.consortium_id !== consortiumId) {
     return res.status(404).json({ code: 404, message: "成员不存在" });
   }
 
-  const { team_name, team_leader, contact_phone, organization, reward_share_ratio } = req.body;
+  const {
+    team_name,
+    team_leader,
+    contact_phone,
+    organization,
+    reward_share_ratio,
+  } = req.body;
 
   const updated = Consortium.updateMember(memberId, {
     team_name,
@@ -242,8 +256,9 @@ router.put("/:consortiumId/members/:memberId", (req, res) => {
 router.post("/:consortiumId/subtasks", (req, res) => {
   const { consortiumId } = req.params;
   const consortium = Consortium.findById(consortiumId);
-  if (!consortium)
+  if (!consortium) {
     return res.status(404).json({ code: 404, message: "联合体不存在" });
+  }
 
   const { member_id, name, description, reward_amount, milestones } = req.body;
 
@@ -285,7 +300,13 @@ router.post("/:consortiumId/subtasks/:subtaskId/milestones", (req, res) => {
     return res.status(404).json({ code: 404, message: "子任务不存在" });
   }
 
-  const { milestone_name, description, planned_date, deliverable, reward_amount } = req.body;
+  const {
+    milestone_name,
+    description,
+    planned_date,
+    deliverable,
+    reward_amount,
+  } = req.body;
 
   if (!milestone_name) {
     return res
@@ -314,171 +335,183 @@ router.post("/:consortiumId/subtasks/:subtaskId/milestones", (req, res) => {
   });
 });
 
-router.put("/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/deliver", (req, res) => {
-  const { consortiumId, subtaskId, milestoneId } = req.params;
-  const milestone = Subtask.findMilestoneById(milestoneId);
-  if (!milestone || milestone.subtask_id !== subtaskId) {
-    return res.status(404).json({ code: 404, message: "里程碑不存在" });
-  }
+router.put(
+  "/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/deliver",
+  (req, res) => {
+    const { consortiumId, subtaskId, milestoneId } = req.params;
+    const milestone = Subtask.findMilestoneById(milestoneId);
+    if (!milestone || milestone.subtask_id !== subtaskId) {
+      return res.status(404).json({ code: 404, message: "里程碑不存在" });
+    }
 
-  const { deliverable, actual_date } = req.body;
+    const { deliverable, actual_date } = req.body;
 
-  if (!deliverable) {
-    return res
-      .status(400)
-      .json({ code: 400, message: "缺少必填字段：deliverable" });
-  }
+    if (!deliverable) {
+      return res
+        .status(400)
+        .json({ code: 400, message: "缺少必填字段：deliverable" });
+    }
 
-  const updated = Subtask.deliverMilestone(milestoneId, deliverable, actual_date);
+    const updated = Subtask.deliverMilestone(
+      milestoneId,
+      deliverable,
+      actual_date
+    );
 
-  const consortium = Consortium.findById(consortiumId);
-  const member = Consortium.findMemberById(milestone.member_id);
-  Timeline.create({
-    billboard_id: consortium.billboard_id,
-    action_type: Timeline.ACTION_TYPES.CUSTOM,
-    operator: member ? member.team_leader : "unknown",
-    description: `提交里程碑交付物：「${milestone.milestone_name}」`,
-    extra: {
-      consortium_id: consortiumId,
-      subtask_id: subtaskId,
-      milestone_id: milestoneId,
-    },
-  });
-
-  res.json({
-    code: 0,
-    message: "交付物提交成功",
-    data: updated,
-  });
-});
-
-router.put("/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/accept", (req, res) => {
-  const { consortiumId, subtaskId, milestoneId } = req.params;
-  const milestone = Subtask.findMilestoneById(milestoneId);
-  if (!milestone || milestone.subtask_id !== subtaskId) {
-    return res.status(404).json({ code: 404, message: "里程碑不存在" });
-  }
-
-  const { pass, comment, operator } = req.body;
-
-  if (pass === undefined) {
-    return res
-      .status(400)
-      .json({ code: 400, message: "缺少必填字段：pass" });
-  }
-
-  const updated = Subtask.acceptMilestone(milestoneId, pass, comment);
-
-  const consortium = Consortium.findById(consortiumId);
-  const member = Consortium.findMemberById(milestone.member_id);
-
-  if (pass) {
+    const consortium = Consortium.findById(consortiumId);
+    const member = Consortium.findMemberById(milestone.member_id);
     Timeline.create({
       billboard_id: consortium.billboard_id,
       action_type: Timeline.ACTION_TYPES.CUSTOM,
-      operator: operator || "验收专家",
-      description: `里程碑「${milestone.milestone_name}」验收通过，待拨款 ${(milestone.reward_amount / 10000).toFixed(2)} 万元`,
+      operator: member ? member.team_leader : "unknown",
+      description: `提交里程碑交付物：「${milestone.milestone_name}」`,
       extra: {
         consortium_id: consortiumId,
         subtask_id: subtaskId,
         milestone_id: milestoneId,
-        amount: milestone.reward_amount,
+      },
+    });
+
+    res.json({
+      code: 0,
+      message: "交付物提交成功",
+      data: updated,
+    });
+  }
+);
+
+router.put(
+  "/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/accept",
+  (req, res) => {
+    const { consortiumId, subtaskId, milestoneId } = req.params;
+    const milestone = Subtask.findMilestoneById(milestoneId);
+    if (!milestone || milestone.subtask_id !== subtaskId) {
+      return res.status(404).json({ code: 404, message: "里程碑不存在" });
+    }
+
+    const { pass, comment, operator } = req.body;
+
+    if (pass === undefined) {
+      return res.status(400).json({ code: 400, message: "缺少必填字段：pass" });
+    }
+
+    const updated = Subtask.acceptMilestone(milestoneId, pass, comment);
+
+    const consortium = Consortium.findById(consortiumId);
+    const member = Consortium.findMemberById(milestone.member_id);
+
+    if (pass) {
+      Timeline.create({
+        billboard_id: consortium.billboard_id,
+        action_type: Timeline.ACTION_TYPES.CUSTOM,
+        operator: operator || "验收专家",
+        description: `里程碑「${milestone.milestone_name}」验收通过，待拨款 ${(milestone.reward_amount / 10000).toFixed(2)} 万元`,
+        extra: {
+          consortium_id: consortiumId,
+          subtask_id: subtaskId,
+          milestone_id: milestoneId,
+          amount: milestone.reward_amount,
+          member: member ? member.team_name : "unknown",
+        },
+      });
+    } else {
+      Timeline.create({
+        billboard_id: consortium.billboard_id,
+        action_type: Timeline.ACTION_TYPES.CUSTOM,
+        operator: operator || "验收专家",
+        description: `里程碑「${milestone.milestone_name}」验收未通过：${comment || ""}`,
+        extra: {
+          consortium_id: consortiumId,
+          subtask_id: subtaskId,
+          milestone_id: milestoneId,
+          comment,
+        },
+      });
+    }
+
+    res.json({
+      code: 0,
+      message: pass ? "验收通过" : "验收未通过",
+      data: updated,
+    });
+  }
+);
+
+router.post(
+  "/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/pay",
+  (req, res) => {
+    const { consortiumId, subtaskId, milestoneId } = req.params;
+    const milestone = Subtask.findMilestoneById(milestoneId);
+    if (!milestone || milestone.subtask_id !== subtaskId) {
+      return res.status(404).json({ code: 404, message: "里程碑不存在" });
+    }
+
+    if (milestone.status !== Subtask.MILESTONE_STATUS.COMPLETED) {
+      return res
+        .status(400)
+        .json({ code: 400, message: "仅验收通过的里程碑可申请拨款" });
+    }
+
+    const consortium = Consortium.findById(consortiumId);
+    const existingPayment = require("../../config/database")
+      .prepare(
+        "SELECT COUNT(*) AS cnt FROM milestone_payments WHERE milestone_id = ?"
+      )
+      .get(milestoneId);
+    if (existingPayment.cnt > 0) {
+      return res
+        .status(400)
+        .json({ code: 400, message: "该里程碑已拨款，不可重复拨款" });
+    }
+
+    const { amount, operator, remark } = req.body;
+    const payAmount = Number(amount) || Number(milestone.reward_amount) || 0;
+
+    if (payAmount <= 0) {
+      return res.status(400).json({ code: 400, message: "拨款金额必须大于0" });
+    }
+
+    const payment = Subtask.createPayment({
+      milestone_id: milestoneId,
+      subtask_id: subtaskId,
+      member_id: milestone.member_id,
+      consortium_id: consortiumId,
+      billboard_id: consortium.billboard_id,
+      amount: payAmount,
+      operator: operator || "系统",
+      remark,
+    });
+
+    const member = Consortium.findMemberById(milestone.member_id);
+    Timeline.create({
+      billboard_id: consortium.billboard_id,
+      action_type: Timeline.ACTION_TYPES.CUSTOM,
+      operator: operator || "系统",
+      description: `拨付奖金 ${(payAmount / 10000).toFixed(2)} 万元给「${member ? member.team_name : "unknown"}」`,
+      extra: {
+        consortium_id: consortiumId,
+        subtask_id: subtaskId,
+        milestone_id: milestoneId,
+        payment_id: payment.id,
+        amount: payAmount,
         member: member ? member.team_name : "unknown",
       },
     });
-  } else {
-    Timeline.create({
-      billboard_id: consortium.billboard_id,
-      action_type: Timeline.ACTION_TYPES.CUSTOM,
-      operator: operator || "验收专家",
-      description: `里程碑「${milestone.milestone_name}」验收未通过：${comment || ""}`,
-      extra: {
-        consortium_id: consortiumId,
-        subtask_id: subtaskId,
-        milestone_id: milestoneId,
-        comment,
-      },
+
+    res.json({
+      code: 0,
+      message: "拨款成功",
+      data: payment,
     });
   }
-
-  res.json({
-    code: 0,
-    message: pass ? "验收通过" : "验收未通过",
-    data: updated,
-  });
-});
-
-router.post("/:consortiumId/subtasks/:subtaskId/milestones/:milestoneId/pay", (req, res) => {
-  const { consortiumId, subtaskId, milestoneId } = req.params;
-  const milestone = Subtask.findMilestoneById(milestoneId);
-  if (!milestone || milestone.subtask_id !== subtaskId) {
-    return res.status(404).json({ code: 404, message: "里程碑不存在" });
-  }
-
-  if (milestone.status !== Subtask.MILESTONE_STATUS.COMPLETED) {
-    return res
-      .status(400)
-      .json({ code: 400, message: "仅验收通过的里程碑可申请拨款" });
-  }
-
-  const consortium = Consortium.findById(consortiumId);
-  const existingPayment = require("../../config/database")
-    .prepare("SELECT COUNT(*) AS cnt FROM milestone_payments WHERE milestone_id = ?")
-    .get(milestoneId);
-  if (existingPayment.cnt > 0) {
-    return res
-      .status(400)
-      .json({ code: 400, message: "该里程碑已拨款，不可重复拨款" });
-  }
-
-  const { amount, operator, remark } = req.body;
-  const payAmount = Number(amount) || Number(milestone.reward_amount) || 0;
-
-  if (payAmount <= 0) {
-    return res
-      .status(400)
-      .json({ code: 400, message: "拨款金额必须大于0" });
-  }
-
-  const payment = Subtask.createPayment({
-    milestone_id: milestoneId,
-    subtask_id: subtaskId,
-    member_id: milestone.member_id,
-    consortium_id: consortiumId,
-    billboard_id: consortium.billboard_id,
-    amount: payAmount,
-    operator: operator || "系统",
-    remark,
-  });
-
-  const member = Consortium.findMemberById(milestone.member_id);
-  Timeline.create({
-    billboard_id: consortium.billboard_id,
-    action_type: Timeline.ACTION_TYPES.CUSTOM,
-    operator: operator || "系统",
-    description: `拨付奖金 ${(payAmount / 10000).toFixed(2)} 万元给「${member ? member.team_name : "unknown"}」`,
-    extra: {
-      consortium_id: consortiumId,
-      subtask_id: subtaskId,
-      milestone_id: milestoneId,
-      payment_id: payment.id,
-      amount: payAmount,
-      member: member ? member.team_name : "unknown",
-    },
-  });
-
-  res.json({
-    code: 0,
-    message: "拨款成功",
-    data: payment,
-  });
-});
+);
 
 router.post("/:consortiumId/replacements", (req, res) => {
   const { consortiumId } = req.params;
   const consortium = Consortium.findById(consortiumId);
-  if (!consortium)
+  if (!consortium) {
     return res.status(404).json({ code: 404, message: "联合体不存在" });
+  }
 
   const { old_member_id, new_member, subtask_id, reason, operator } = req.body;
 
@@ -515,7 +548,7 @@ router.post("/:consortiumId/replacements", (req, res) => {
       new_member_id: newMember.id,
       subtask_id,
       reason,
-      operator: operator || (new_member.team_leader),
+      operator: operator || new_member.team_leader,
     });
 
     return { replacement, newMember };
@@ -562,7 +595,7 @@ router.put("/:consortiumId/replacements/:replacementId/approve", (req, res) => {
   const tx = require("../../config/database").transaction(() => {
     Consortium.updateReplacementStatus(
       replacementId,
-      Consortium.REPLACEMENT_STATUS.APPROVED,
+      Consortium.REPLACEMENT_STATUS.APPROVED
     );
 
     Consortium.updateMember(replacement.old_member_id, {
@@ -572,7 +605,7 @@ router.put("/:consortiumId/replacements/:replacementId/approve", (req, res) => {
     if (replacement.subtask_id) {
       Subtask.updateSubtaskMember(
         replacement.subtask_id,
-        replacement.new_member_id,
+        replacement.new_member_id
       );
     }
 
@@ -621,7 +654,7 @@ router.put("/:consortiumId/replacements/:replacementId/reject", (req, res) => {
 
   Consortium.updateReplacementStatus(
     replacementId,
-    Consortium.REPLACEMENT_STATUS.REJECTED,
+    Consortium.REPLACEMENT_STATUS.REJECTED
   );
 
   Consortium.updateMember(replacement.new_member_id, {
@@ -666,7 +699,7 @@ router.get("/:consortiumId/members/:memberId/payments", (req, res) => {
         payment_count: summary.payment_count || 0,
         total_received: Number(summary.total_received || 0),
         total_received_wan: Number(
-          ((summary.total_received || 0) / 10000).toFixed(2),
+          ((summary.total_received || 0) / 10000).toFixed(2)
         ),
       },
       payments,

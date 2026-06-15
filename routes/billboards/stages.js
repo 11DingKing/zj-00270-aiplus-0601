@@ -123,7 +123,7 @@ router.put("/:stageId/accept", (req, res) => {
 
     const allStages = Stage.findByBillboard(billboardId);
     const allDone = allStages.every(
-      (x) => x.status === Stage.STAGE_STATUS.COMPLETED,
+      (x) => x.status === Stage.STAGE_STATUS.COMPLETED
     );
     if (allDone) {
       Billboard.updateStatus(billboardId, Billboard.STATUS.FINISHED, {
@@ -133,7 +133,7 @@ router.put("/:stageId/accept", (req, res) => {
         billboard_id: billboardId,
         action_type: Timeline.ACTION_TYPES.FINISH_SUCCESS,
         operator: bb.publisher,
-        description: `揭榜成功！所有阶段验收通过，准备兑付奖金`,
+        description: "揭榜成功！所有阶段验收通过，准备兑付奖金",
         extra: { total_reward: bb.reward_amount },
       });
     }
@@ -211,7 +211,7 @@ router.post("/finish-fail", (req, res) => {
     billboard_id: billboardId,
     action_type: Timeline.ACTION_TYPES.FINISH_FAIL,
     operator: bb.publisher,
-    description: `揭榜失败：未达约定指标，可申请解榜重发`,
+    description: "揭榜失败：未达约定指标，可申请解榜重发",
     extra: { remark: remark || "" },
   });
 

@@ -16,7 +16,7 @@ const findByBillboard = (billboardId) => {
     SELECT * FROM project_stages
     WHERE billboard_id = ?
     ORDER BY stage_order ASC
-  `,
+  `
     )
     .all(billboardId);
 };
@@ -34,7 +34,7 @@ const create = (data) => {
       id, billboard_id, stage_name, stage_order, description,
       planned_date, status, created_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `,
+  `
   ).run(
     id,
     data.billboard_id,
@@ -43,7 +43,7 @@ const create = (data) => {
     data.description || "",
     data.planned_date || "",
     STAGE_STATUS.PENDING,
-    now,
+    now
   );
   return findById(id);
 };
@@ -56,7 +56,7 @@ const bulkCreate = (billboardId, stages) => {
       stage_order: idx + 1,
       description: s.description,
       planned_date: s.planned_date,
-    }),
+    })
   );
 };
 
@@ -84,7 +84,7 @@ const update = (id, data) => {
   if (fields.length === 0) return findById(id);
   params.push(id);
   db.prepare(`UPDATE project_stages SET ${fields.join(", ")} WHERE id = ?`).run(
-    ...params,
+    ...params
   );
   return findById(id);
 };
@@ -92,14 +92,14 @@ const update = (id, data) => {
 const updateStatus = (id, status) => {
   db.prepare("UPDATE project_stages SET status = ? WHERE id = ?").run(
     status,
-    id,
+    id
   );
   return findById(id);
 };
 
 const deleteByBillboard = (billboardId) => {
   db.prepare("DELETE FROM project_stages WHERE billboard_id = ?").run(
-    billboardId,
+    billboardId
   );
 };
 

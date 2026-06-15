@@ -59,18 +59,18 @@ router.get("/stats/summary", (req, res) => {
         failed_count: raw.failed_count || 0,
         total_paid_amount: Number(raw.total_paid_amount || 0),
         total_paid_amount_wan: Number(
-          ((raw.total_paid_amount || 0) / 10000).toFixed(2),
+          ((raw.total_paid_amount || 0) / 10000).toFixed(2)
         ),
         total_reward_amount: Number(raw.total_reward_amount || 0),
         total_reward_amount_wan: Number(
-          ((raw.total_reward_amount || 0) / 10000).toFixed(2),
+          ((raw.total_reward_amount || 0) / 10000).toFixed(2)
         ),
         overall_success_rate:
           raw.total_awarded > 0
             ? Number(
                 (((raw.success_count || 0) / raw.total_awarded) * 100).toFixed(
-                  2,
-                ),
+                  2
+                )
               )
             : 0,
       },
@@ -103,17 +103,17 @@ router.get("/:id", (req, res) => {
     extra: t.extra ? safeParseJSON(t.extra) : null,
   }));
 
-  let stageProgress = { current: null, completed: 0, total: stages.length };
+  const stageProgress = { current: null, completed: 0, total: stages.length };
   if (stages.length > 0) {
     stageProgress.completed = stages.filter(
-      (s) => s.status === Stage.STAGE_STATUS.COMPLETED,
+      (s) => s.status === Stage.STAGE_STATUS.COMPLETED
     ).length;
     stageProgress.current =
       stages.find(
         (s) =>
           s.status === Stage.STAGE_STATUS.IN_PROGRESS ||
           (s.status === Stage.STAGE_STATUS.PENDING &&
-            stageProgress.completed === stages.indexOf(s)),
+            stageProgress.completed === stages.indexOf(s))
       ) || null;
   }
 
@@ -140,7 +140,7 @@ router.get("/:id", (req, res) => {
         applications,
         stages,
         timelines,
-        selectedApplication,
+        selectedApplication
       ),
     },
   });
@@ -222,7 +222,7 @@ router.post("/:id/reopen", (req, res) => {
     billboard_id: id,
     action_type: Timeline.ACTION_TYPES.REOPEN,
     operator: bb.publisher,
-    description: `解榜重发：重新进入征集阶段`,
+    description: "解榜重发：重新进入征集阶段",
     extra: { deadline: deadline || bb.deadline },
   });
 
@@ -306,7 +306,7 @@ function buildLifecycle(bb, apps, stages, timelines, winner) {
       content:
         bb.final_result === "SUCCESS"
           ? `项目结榜，兑付奖金 ${(bb.paid_amount / 10000).toFixed(0)} 万元`
-          : `项目未达指标，揭榜失败`,
+          : "项目未达指标，揭榜失败",
       details: bb.remark || "",
     });
   }
